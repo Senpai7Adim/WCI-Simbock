@@ -10,6 +10,7 @@ import { db } from '../firebase';
 import { isAfter, isBefore, isSameDay } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { ChurchLocationMap } from '../components/ChurchLocationMap';
+import { ShilohCountdown } from '../components/ShilohCountdown';
 
 /* ─── Scroll Reveal Hook ─── */
 function useScrollReveal(dep?: unknown) {
@@ -261,31 +262,8 @@ export const Home: React.FC = () => {
           </div>
         </section>
 
-        {/* ──────────────────── PROVEN STRATEGIES ──────────────────── */}
-        <section
-          className="relative py-20 md:py-32 flex items-center justify-center bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('https://i.imgur.com/eTQSsLe.jpeg')" }}
-        >
-          <div className="absolute inset-0 bg-black/55 z-0" />
-          <div className="relative z-10 container mx-auto px-6 flex flex-col items-center reveal">
-            <div className="w-full max-w-lg mx-auto mb-8 min-h-[150px] flex items-center justify-center">
-              <img
-                src="https://faithtabernacle.org.ng/old_images/proven.png"
-                alt="Proven Strategies"
-                referrerPolicy="no-referrer"
-                className="w-full h-auto"
-              />
-            </div>
-            <a
-              href="https://faithtabernacle.org.ng/pdf/ProvenStrategiesforCellGrowthandReplication.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary mt-2 uppercase tracking-widest text-xs"
-            >
-              Voir Document <ArrowRight size={14} />
-            </a>
-          </div>
-        </section>
+        {/* ──────────────────── SHILOH COUNTDOWN ──────────────────── */}
+        <ShilohCountdown />
 
         {/* ──────────────────── PROPHETIC FOCUS ──────────────────── */}
         <section className="relative bg-stone-900 py-16 md:py-28 overflow-hidden">
