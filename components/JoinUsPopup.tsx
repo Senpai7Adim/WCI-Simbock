@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Facebook, Instagram, Youtube, X, Bell, UserPlus } from 'lucide-react';
+import { Facebook, Instagram, Youtube, X, UserPlus } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 
 export const JoinUsPopup: React.FC = () => {
@@ -8,13 +8,10 @@ export const JoinUsPopup: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Show popup if user is not logged in and hasn't dismissed it in this session
     const hasDismissed = sessionStorage.getItem('join_us_popup_dismissed');
-    
+
     if (!loading && !user && !hasDismissed) {
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 3000); // Show after 3 seconds
+      const timer = setTimeout(() => setIsVisible(true), 12000);
       return () => clearTimeout(timer);
     }
   }, [user, loading]);
@@ -34,100 +31,70 @@ export const JoinUsPopup: React.FC = () => {
   return (
     <AnimatePresence>
       {isVisible && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-md w-full relative"
+        <motion.aside
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          role="dialog"
+          aria-label="Stay updated with WCI Simbock"
+          className="fixed bottom-24 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-auto z-[60] sm:w-[360px] bg-white rounded-2xl shadow-2xl border border-stone-200/80 p-5"
+        >
+          <button
+            onClick={handleDismiss}
+            className="absolute top-3 right-3 p-1.5 rounded-lg text-stone-400 hover:text-stone-800 hover:bg-stone-100 transition-colors"
+            aria-label="Dismiss"
           >
-            {/* Header with Pattern */}
-            <div className="h-32 bg-nobel-gold relative overflow-hidden flex items-center justify-center">
-              <div className="absolute inset-0 opacity-10">
-                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:20px_20px]" />
-              </div>
-              <motion.div
-                initial={{ rotate: -10, scale: 0.8 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{ delay: 0.2 }}
-                className="bg-white/20 p-4 rounded-full"
+            <X size={16} />
+          </button>
+
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-nobel-gold mb-1.5">WCI Simbock</p>
+          <h2 className="font-serif text-xl font-bold text-stone-900 pr-6">Stay in the loop</h2>
+          <p className="text-sm text-stone-500 mt-1.5 mb-4 leading-relaxed">
+            Sign in to get events and testimonies from the church. You can keep browsing.
+          </p>
+
+          <button
+            onClick={handleRegister}
+            className="w-full flex items-center justify-center gap-2 bg-nobel-gold text-white py-2.5 px-4 rounded-xl text-sm font-semibold hover:bg-red-700 transition-colors"
+          >
+            <UserPlus size={16} />
+            Sign in with Google
+          </button>
+
+          <div className="flex items-center justify-between mt-4 pt-3 border-t border-stone-100">
+            <span className="text-xs text-stone-400">Or follow us</span>
+            <div className="flex gap-1.5">
+              <a
+                href="https://www.facebook.com/profile.php?id=61574795353364"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="p-2 rounded-full text-stone-500 hover:text-[#1877F2] hover:bg-stone-50 transition-colors"
               >
-                <Bell className="text-white w-12 h-12" />
-              </motion.div>
-            </div>
-
-            {/* Close Button */}
-            <button
-              onClick={handleDismiss}
-              className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors"
-            >
-              <X size={24} />
-            </button>
-
-            {/* Content */}
-            <div className="p-8 text-center">
-              <h2 className="text-3xl font-serif font-bold text-stone-900 mb-2">
-                Stay Updated!
-              </h2>
-              <p className="text-stone-600 mb-8 font-sans">
-                Register now to receive the latest news, events, and testimonies from WCI Simbock directly in your inbox.
-              </p>
-
-              <div className="flex flex-col gap-4">
-                <button
-                  onClick={handleRegister}
-                  className="flex items-center justify-center gap-2 bg-nobel-gold text-white py-3 px-6 rounded-xl font-semibold shadow-lg shadow-red-100 hover:bg-red-700 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  <UserPlus size={20} />
-                  Register Now
-                </button>
-                
-                <div className="relative my-4">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-stone-200"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-white text-stone-400 font-sans">Follow us on social media</span>
-                  </div>
-                </div>
-
-                <div className="flex justify-center gap-6">
-                  <a
-                    href="https://www.facebook.com/profile.php?id=61574795353364"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 bg-stone-50 rounded-full text-[#1877F2] hover:bg-nobel-gold hover:text-white transition-all transform hover:scale-110 shadow-sm"
-                  >
-                    <Facebook size={24} />
-                  </a>
-                  <a
-                    href="https://www.instagram.com/winners_chapel_intl_simbock?igsh=eWtqZzRybjJpeGF2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 bg-stone-50 rounded-full text-[#E4405F] hover:bg-nobel-gold hover:text-white transition-all transform hover:scale-110 shadow-sm"
-                  >
-                    <Instagram size={24} />
-                  </a>
-                  <a
-                    href="https://youtube.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 bg-stone-50 rounded-full text-[#FF0000] hover:bg-nobel-gold hover:text-white transition-all transform hover:scale-110 shadow-sm"
-                  >
-                    <Youtube size={24} />
-                  </a>
-                </div>
-              </div>
-
-              <button
-                onClick={handleDismiss}
-                className="mt-8 text-stone-400 hover:text-nobel-gold text-sm font-medium transition-colors font-sans"
+                <Facebook size={16} />
+              </a>
+              <a
+                href="https://www.instagram.com/winners_chapel_intl_simbock?igsh=eWtqZzRybjJpeGF2"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="p-2 rounded-full text-stone-500 hover:text-[#E4405F] hover:bg-stone-50 transition-colors"
               >
-                Maybe later
-              </button>
+                <Instagram size={16} />
+              </a>
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="p-2 rounded-full text-stone-500 hover:text-red-600 hover:bg-stone-50 transition-colors"
+              >
+                <Youtube size={16} />
+              </a>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </motion.aside>
       )}
     </AnimatePresence>
   );

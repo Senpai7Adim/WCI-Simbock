@@ -121,19 +121,17 @@ const CountdownTile: React.FC<CountdownTileProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.55, delay: delayIndex * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative group rounded-2xl bg-stone-900/80 backdrop-blur-xl border px-4 py-6 sm:px-6 sm:py-8 overflow-hidden shadow-2xl transition-colors duration-300 ${
-        accentPulse
+      className={`relative group rounded-2xl bg-stone-900/80 backdrop-blur-xl border px-4 py-6 sm:px-6 sm:py-8 overflow-hidden shadow-2xl transition-colors duration-300 ${accentPulse
           ? 'border-nobel-gold/50 shadow-[0_0_32px_-8px_rgba(227,0,15,0.45)]'
           : 'border-white/10 hover:border-amber-400/40'
-      }`}
+        }`}
     >
       {/* Top gradient highlight */}
       <div
-        className={`absolute inset-x-0 top-0 h-[2px] ${
-          accentPulse
+        className={`absolute inset-x-0 top-0 h-[2px] ${accentPulse
             ? 'bg-gradient-to-r from-nobel-gold via-amber-400 to-nobel-gold'
             : 'bg-gradient-to-r from-transparent via-amber-400/60 to-transparent'
-        }`}
+          }`}
       />
 
       {/* Subtle corner glow */}
@@ -229,7 +227,7 @@ export const ShilohCountdown: React.FC = () => {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" />
               </span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+
               <span>Countdown to Shiloh {schedule.year}</span>
             </>
           )}

@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { HeroScene } from '../components/QuantumScene';
 import {
   Youtube, Facebook, Instagram, Loader2, Clock, Sparkles,
-  ChevronRight, ArrowRight, MapPin, Users, Heart, Star,
+  ChevronRight, ArrowRight, MapPin, Users, Heart,
 } from 'lucide-react';
 import { collection, getDocs, query, orderBy, limit, doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -41,11 +41,12 @@ const LazyImg: React.FC<React.ImgHTMLAttributes<HTMLImageElement>> = ({ classNam
   );
 };
 
-/* ─── Stats ─── */
-const stats = [
-  { icon: <Star size={20} />, value: '12+', label: 'Years of Impact' },
-  { icon: <Heart size={20} />, value: '11', label: 'Homecell Centres' },
-
+/* ─── Visit facts ─── */
+const visitFacts = [
+  { icon: <Clock size={18} />, kicker: 'Sunday', value: '7:00 & 9:30 AM', label: 'Celebration services' },
+  { icon: <Heart size={18} />, kicker: 'Wednesday', value: '5:30 PM', label: 'Holy Communion' },
+  { icon: <Users size={18} />, kicker: 'Community', value: '11 centres', label: 'WSF homecells' },
+  { icon: <MapPin size={18} />, kicker: 'Find us', value: 'Simbock', label: 'Entrée Onana, Yaoundé' },
 ];
 
 const FOCUS_CACHE_KEY = 'wci_home_prophetic_focus_v1';
@@ -185,32 +186,50 @@ export const Home: React.FC = () => {
           {/* Main text */}
           <div className="relative z-20 container mx-auto px-6 text-left max-w-7xl">
             <div className="max-w-2xl">
+              <p
+                className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-nobel-gold mb-5 animate-fade-in"
+              >
+                <span className="w-6 h-px bg-nobel-gold" />
+                Winners Chapel International · Yaoundé
+              </p>
               <h1
-                className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-[0.92] text-stone-900 mb-6 animate-hero-reveal"
-                style={{ animationDelay: '0.2s' }}
+                className="font-serif text-5xl md:text-7xl lg:text-[5.4rem] font-bold leading-[0.95] text-stone-900 mb-6 animate-hero-reveal"
+                style={{ animationDelay: '0.15s' }}
               >
                 Welcome to<br />
                 <span className="text-nobel-gold italic font-normal">WCI Simbock</span>
               </h1>
 
               <p
-                className="text-lg md:text-xl text-stone-600 font-light leading-relaxed mb-10 max-w-lg animate-slide-up"
-                style={{ animationDelay: '0.45s' }}
+                className="text-lg md:text-xl text-stone-600 font-light leading-relaxed mb-8 max-w-lg animate-slide-up"
+                style={{ animationDelay: '0.4s' }}
               >
-                Home Of Signs And Wonders.
+                Home of signs and wonders.
                 <span className="block text-stone-500 text-base mt-1 font-serif italic">Matthew 5:14</span>
               </p>
 
               <div
                 className="flex flex-wrap gap-3 animate-slide-up"
-                style={{ animationDelay: '0.6s' }}
+                style={{ animationDelay: '0.55s' }}
               >
                 <Link to="/services" className="btn-primary">
                   Our Services <ArrowRight size={16} />
                 </Link>
                 <Link to="/contact" className="btn-ghost">
-                  Find Us <MapPin size={15} />
+                  Plan a Visit <MapPin size={15} />
                 </Link>
+              </div>
+
+              <div
+                className="mt-8 flex flex-wrap gap-2 animate-slide-up"
+                style={{ animationDelay: '0.7s' }}
+              >
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 border border-stone-200 text-xs font-medium text-stone-600 shadow-sm">
+                  <Clock size={13} className="text-nobel-gold" /> Sunday · 7:00 & 9:30 AM
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 border border-stone-200 text-xs font-medium text-stone-600 shadow-sm">
+                  <Clock size={13} className="text-nobel-gold" /> Wednesday · 5:30 PM
+                </span>
               </div>
             </div>
           </div>
@@ -244,16 +263,21 @@ export const Home: React.FC = () => {
         </header>
 
         {/* ──────────────────── STATS BAR ──────────────────── */}
-        <section className="py-6 bg-white border-y border-stone-100">
-          <div className="container mx-auto px-6 max-w-5xl">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-stone-100">
-              {stats.map((s, i) => (
-                <div key={i} className="flex items-center gap-3 px-6 py-4 reveal" style={{ transitionDelay: `${i * 0.08}s` }}>
+        <section className="py-2 bg-white border-y border-stone-100">
+          <div className="container mx-auto px-6 max-w-6xl">
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-stone-100">
+              {visitFacts.map((s, i) => (
+                <div
+                  key={s.kicker}
+                  className={`flex items-center gap-3.5 px-4 sm:px-6 py-5 reveal border-stone-100 ${i % 2 === 1 ? 'border-l' : ''} ${i === 0 ? 'lg:border-l-0' : 'lg:border-l'}`}
+                  style={{ transitionDelay: `${i * 0.06}s` }}
+                >
                   <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-nobel-gold shrink-0">
                     {s.icon}
                   </div>
-                  <div>
-                    <div className="font-serif font-bold text-2xl text-stone-900 leading-none">{s.value}</div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-400">{s.kicker}</div>
+                    <div className="font-serif font-bold text-lg sm:text-xl text-stone-900 leading-tight truncate">{s.value}</div>
                     <div className="text-xs text-stone-500 mt-0.5">{s.label}</div>
                   </div>
                 </div>
@@ -272,8 +296,8 @@ export const Home: React.FC = () => {
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-amber-950/25 blur-[100px] pointer-events-none" />
 
           <div className="relative z-10 container mx-auto px-6 text-center text-white mb-10 md:mb-16 reveal">
-            <span className="section-label mb-4 inline-flex">
-              <Sparkles className="w-3 h-3" /> Prophetic Theme 2026
+            <span className="section-label on-dark mb-4">
+              Prophetic Focus
             </span>
             <h2 className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold mb-4 text-nobel-gold drop-shadow-lg mt-4">
               {propheticFocus.title}
@@ -376,8 +400,8 @@ export const Home: React.FC = () => {
           <div className="container mx-auto px-6 relative z-10 max-w-6xl">
             {/* Heading */}
             <div className="text-center max-w-3xl mx-auto mb-16 reveal">
-              <span className="section-label mb-4 inline-flex" style={{ background: 'rgba(227,0,15,.15)', borderColor: 'rgba(227,0,15,.35)' }}>
-                <Sparkles className="w-3.5 h-3.5" /> Spiritual Encounters
+              <span className="section-label on-dark">
+                Spiritual Encounters
               </span>
               <h2 className="font-serif text-4xl md:text-5xl font-bold mt-4 mb-3 tracking-tight">
                 Our Weekly Services

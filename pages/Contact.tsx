@@ -5,6 +5,7 @@ import { db } from '../firebase';
 import { MapPin, Phone, Mail, Heart, Copy, Check, Loader2, Sparkles, Send, ExternalLink } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { HomecellDirectory } from '../components/HomecellDirectory';
+import { PageHeader } from '../components/PageHeader';
 import { ChurchLocationMap } from '../components/ChurchLocationMap';
 import { getApiBaseUrl } from '../utils/api';
 
@@ -110,23 +111,19 @@ export const Contact: React.FC = () => {
   ];
 
   return (
-    <div className="pt-28 pb-24 overflow-x-hidden">
+    <div className="pb-24 overflow-x-hidden">
       <Helmet>
         <title>Contact Us | WCI Simbock Yaoundé</title>
         <meta name="description" content="Get in touch with Winners Chapel International Simbock. Find our address in Yaoundé, contact details, and give offerings securely." />
         <link rel="canonical" href="https://wci-simbock.vercel.app/contact" />
       </Helmet>
 
-      {/* Page Header */}
-      <div className="container mx-auto px-6 max-w-6xl mb-16">
-        <div className="text-center reveal">
-          <h1 className="font-serif text-5xl md:text-6xl font-bold text-stone-900 mt-4 mb-4">Contact Us</h1>
-          <p className="text-nobel-gold font-serif text-lg mb-1">Jeremiah 33:3</p>
-          <p className="text-stone-500 italic max-w-xl mx-auto text-sm">
-            "Call to me and I will answer you and tell you great and unsearchable things you do not know."
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="We would love to hear from you"
+        title="Contact Us"
+        scripture="Jeremiah 33:3"
+        verse="Call to me and I will answer you and tell you great and unsearchable things you do not know."
+      />
 
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-20">
