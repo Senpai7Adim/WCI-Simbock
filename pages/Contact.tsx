@@ -29,9 +29,13 @@ export const Contact: React.FC = () => {
 
   useEffect(() => {
     const fetchContactInfo = async () => {
-      const docRef = doc(db, 'settings', 'contactInfo');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) setContactInfo(docSnap.data() as any);
+      try {
+        const docRef = doc(db, 'settings', 'contactInfo');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) setContactInfo(docSnap.data() as any);
+      } catch (err) {
+        console.warn('Could not load contact info:', err);
+      }
     };
     fetchContactInfo();
   }, []);

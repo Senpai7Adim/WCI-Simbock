@@ -14,8 +14,8 @@ self.addEventListener('push', (event) => {
   let data = {
     title: 'Winners Chapel International Simbock',
     body: 'New update from WCI Simbock Sanctuary',
-    icon: 'https://faithtabernacle.org.ng/vendor/images/lfw_.png',
-    badge: 'https://faithtabernacle.org.ng/vendor/images/lfw_.png',
+    icon: 'https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png',
+    badge: 'https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png',
     data: { url: '/' }
   };
 

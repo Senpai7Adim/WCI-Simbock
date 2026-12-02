@@ -31,38 +31,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        // Check if user exists in db, if not create
-        const userRef = doc(db, 'users', currentUser.uid);
-        const userSnap = await getDoc(userRef);
-        
-      let role = 'user';
-      if (userSnap.exists()) {
-        role = userSnap.data().role;
-      } else {
-        if (currentUser.email === 'ifoumiguel@gmail.com') {
-          role = 'admin';
-        }
-        await setDoc(userRef, {
-          email: currentUser.email,
-          role: role,
-          createdAt: new Date().toISOString()
-        });
-        // Send welcome email to brand new users only
         try {
-          const API_URL = getApiBaseUrl();
-          await fetch(`${API_URL}/api/send-welcome`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+          // Check if user exists in db, if not create
+          const userRef = doc(db, 'users', currentUser.uid);
+          const userSnap = await getDoc(userRef);
+
+          let role = currentUser.email === 'ifoumiguel@gmail.com' ? 'admin' : 'user';
+          if (userSnap.exists()) {
+            role = userSnap.data().role;
+          } else {
+            await setDoc(userRef, {
               email: currentUser.email,
-              displayName: currentUser.displayName || currentUser.email?.split('@')[0],
-            }),
-          });
+              role: role,
+              createdAt: new Date().toISOString()
+            });
+            // Send welcome email to brand new users only
+            try {
+              const API_URL = getApiBaseUrl();
+              await fetch(`${API_URL}/api/send-welcome`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  email: currentUser.email,
+                  displayName: currentUser.displayName || currentUser.email?.split('@')[0],
+                }),
+              });
+            } catch (err) {
+              console.error('Failed to send welcome email:', err);
+            }
+          }
+          setIsAdmin(role === 'admin');
         } catch (err) {
-          console.error('Failed to send welcome email:', err);
+          console.error('Error loading user profile from Firestore:', err);
+          setIsAdmin(currentUser.email === 'ifoumiguel@gmail.com');
         }
-      }
-      setIsAdmin(role === 'admin');
       } else {
         setIsAdmin(false);
       }

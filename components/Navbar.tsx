@@ -58,7 +58,7 @@ export const Navbar: React.FC = () => {
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-nobel-gold/20 blur-md group-hover:bg-nobel-gold/35 transition-all duration-300" />
               <img
-                src="https://faithtabernacle.org.ng/vendor/images/lfw_.png"
+                src="https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png"
                 alt="WCI Simbock Logo"
                 className="relative w-9 h-9 object-contain transition-transform duration-300 group-hover:scale-110"
                 referrerPolicy="no-referrer"
@@ -163,7 +163,7 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between p-5 border-b border-stone-100">
           <Link to="/" className="flex items-center gap-2" onClick={() => setMenuOpen(false)}>
             <img
-              src="https://faithtabernacle.org.ng/vendor/images/lfw_.png"
+              src="https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png"
               alt="WCI Simbock"
               className="w-8 h-8 object-contain"
               referrerPolicy="no-referrer"

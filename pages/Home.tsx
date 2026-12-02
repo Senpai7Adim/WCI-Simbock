@@ -9,11 +9,10 @@ import { collection, getDocs, query, orderBy, limit, doc, getDoc } from 'firebas
 import { db } from '../firebase';
 import { isAfter, isBefore, isSameDay } from 'date-fns';
 import { Link } from 'react-router-dom';
-import { GlobalLoader } from '../components/GlobalLoader';
 import { ChurchLocationMap } from '../components/ChurchLocationMap';
 
 /* ─── Scroll Reveal Hook ─── */
-function useScrollReveal() {
+function useScrollReveal(dep?: unknown) {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); }),
@@ -21,7 +20,7 @@ function useScrollReveal() {
     );
     document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  });
+  }, [dep]);
 }
 
 /* ─── Lazy Image ─── */
@@ -48,19 +47,50 @@ const stats = [
 
 ];
 
+const FOCUS_CACHE_KEY = 'wci_home_prophetic_focus_v1';
+const EVENT_CACHE_KEY = 'wci_home_next_event_v1';
+
+let cachedPropheticFocus: { title: string; text: string } | null = null;
+let cachedNextEvent: any = undefined; // undefined = not fetched yet, null = fetched and empty
+
+function getInitialFocus(): { title: string; text: string } {
+  if (cachedPropheticFocus) return cachedPropheticFocus;
+  try {
+    const raw = sessionStorage.getItem(FOCUS_CACHE_KEY);
+    if (raw) {
+      cachedPropheticFocus = JSON.parse(raw);
+      return cachedPropheticFocus!;
+    }
+  } catch { /* ignore storage errors */ }
+  return { title: '2026 OPEN DOORS', text: '' };
+}
+
+function getInitialNextEvent(): { event: any; hasCached: boolean } {
+  if (cachedNextEvent !== undefined) return { event: cachedNextEvent, hasCached: true };
+  try {
+    const raw = sessionStorage.getItem(EVENT_CACHE_KEY);
+    if (raw !== null) {
+      cachedNextEvent = JSON.parse(raw);
+      return { event: cachedNextEvent, hasCached: true };
+    }
+  } catch { /* ignore storage errors */ }
+  return { event: null, hasCached: false };
+}
+
 export const Home: React.FC = () => {
-  const [propheticFocus, setPropheticFocus] = useState({ title: '2026 OPEN DOORS', text: '' });
-  const [nextEvent, setNextEvent] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const initialEventState = useRef(getInitialNextEvent());
+  const [propheticFocus, setPropheticFocus] = useState(getInitialFocus);
+  const [nextEvent, setNextEvent] = useState<any>(initialEventState.current.event);
+  const [eventLoading, setEventLoading] = useState(!initialEventState.current.hasCached);
   const [bgImageIndex, setBgImageIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  useScrollReveal();
+  useScrollReveal(nextEvent);
 
   const bgImages = [
-    'https://faithtabernacle.org.ng/2026/opendoors_.png?v=2.3',
+    'https://cdn.edge-cdn.boxedall.com/domi001-domi001/50d0df789552e73c16268a36c3861100/images/shiloh-2026-top.webp',
     'https://i.imgur.com/PMrZoh7.png',
-    'https://i.imgur.com/vYbuE3q.png',
+    'https://cdn.edge-cdn.boxedall.com/domi001-domi001/50d0df789552e73c16268a36c3861100/images/shiloh-2026-top.webp',
   ];
 
   useEffect(() => {
@@ -73,27 +103,44 @@ export const Home: React.FC = () => {
 
   useEffect(() => {
     const fetchFocus = async () => {
-      const docRef = doc(db, 'settings', 'propheticFocus');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) setPropheticFocus(docSnap.data() as any);
+      try {
+        const docRef = doc(db, 'settings', 'propheticFocus');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data() as { title: string; text: string };
+          cachedPropheticFocus = data;
+          setPropheticFocus(data);
+          try { sessionStorage.setItem(FOCUS_CACHE_KEY, JSON.stringify(data)); } catch { /* ignore */ }
+        }
+      } catch (err) {
+        console.warn('Could not load prophetic focus:', err);
+      }
     };
 
     const fetchEvents = async () => {
-      const q = query(collection(db, 'events'), orderBy('date', 'asc'));
-      const snap = await getDocs(q);
-      const today = new Date();
-      let upcoming: any = null;
-      let latestPast: any = null;
-      snap.forEach(d => {
-        const eventDate = new Date(d.data().date);
-        if ((isAfter(eventDate, today) || isSameDay(eventDate, today)) && !upcoming) {
-          upcoming = { id: d.id, ...d.data(), isPast: false };
-        } else if (isBefore(eventDate, today)) {
-          latestPast = { id: d.id, ...d.data(), isPast: true };
-        }
-      });
-      setNextEvent(upcoming || latestPast);
-      setLoading(false);
+      try {
+        const q = query(collection(db, 'events'), orderBy('date', 'asc'));
+        const snap = await getDocs(q);
+        const today = new Date();
+        let upcoming: any = null;
+        let latestPast: any = null;
+        snap.forEach(d => {
+          const eventDate = new Date(d.data().date);
+          if ((isAfter(eventDate, today) || isSameDay(eventDate, today)) && !upcoming) {
+            upcoming = { id: d.id, ...d.data(), isPast: false };
+          } else if (isBefore(eventDate, today)) {
+            latestPast = { id: d.id, ...d.data(), isPast: true };
+          }
+        });
+        const resolved = upcoming || latestPast;
+        cachedNextEvent = resolved;
+        setNextEvent(resolved);
+        try { sessionStorage.setItem(EVENT_CACHE_KEY, JSON.stringify(resolved)); } catch { /* ignore */ }
+      } catch (err) {
+        console.warn('Could not load events:', err);
+      } finally {
+        setEventLoading(false);
+      }
     };
 
     fetchFocus();
@@ -102,8 +149,6 @@ export const Home: React.FC = () => {
     const interval = setInterval(() => setBgImageIndex(p => (p + 1) % bgImages.length), 60000);
     return () => clearInterval(interval);
   }, []);
-
-  if (loading) return <GlobalLoader />;
 
   return (
     <div className="overflow-x-hidden">
@@ -139,14 +184,6 @@ export const Home: React.FC = () => {
           {/* Main text */}
           <div className="relative z-20 container mx-auto px-6 text-left max-w-7xl">
             <div className="max-w-2xl">
-              {/* Eyebrow badge */}
-              <div
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-stone-200 text-[11px] font-bold uppercase tracking-widest text-nobel-gold mb-6 shadow-sm animate-fade-in"
-                style={{ animationDelay: '0.1s' }}
-              >
-
-              </div>
-
               <h1
                 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-[0.92] text-stone-900 mb-6 animate-hero-reveal"
                 style={{ animationDelay: '0.2s' }}
@@ -227,7 +264,7 @@ export const Home: React.FC = () => {
         {/* ──────────────────── PROVEN STRATEGIES ──────────────────── */}
         <section
           className="relative py-20 md:py-32 flex items-center justify-center bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('https://faithtabernacle.org.ng/old_images/proven.jpg')" }}
+          style={{ backgroundImage: "url('https://i.imgur.com/eTQSsLe.jpeg')" }}
         >
           <div className="absolute inset-0 bg-black/55 z-0" />
           <div className="relative z-10 container mx-auto px-6 flex flex-col items-center reveal">
@@ -308,7 +345,11 @@ export const Home: React.FC = () => {
               </h2>
             </div>
 
-            {nextEvent ? (
+            {eventLoading ? (
+              <div className="max-w-4xl mx-auto bg-white rounded-3xl overflow-hidden shadow-xl border border-stone-100 p-8 md:p-12 flex items-center justify-center min-h-[220px]">
+                <Loader2 className="w-8 h-8 text-nobel-gold animate-spin" />
+              </div>
+            ) : nextEvent ? (
               <div className="max-w-4xl mx-auto bg-white rounded-3xl overflow-hidden shadow-xl border border-stone-100 flex flex-col md:flex-row card-lift reveal">
                 {nextEvent.img && (
                   <div className="md:w-5/12 h-72 md:h-auto img-zoom">
@@ -327,12 +368,20 @@ export const Home: React.FC = () => {
                   <p className="text-stone-700 text-lg leading-relaxed mb-8 line-clamp-4">
                     {nextEvent.text}
                   </p>
-                  <Link
-                    to="/events"
-                    className="btn-primary self-start"
-                  >
-                    View All Events <ArrowRight size={15} />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      to={`/events/${nextEvent.id}`}
+                      className="btn-primary self-start"
+                    >
+                      View Event <ArrowRight size={15} />
+                    </Link>
+                    <Link
+                      to="/events"
+                      className="btn-ghost self-start"
+                    >
+                      All Events
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (

@@ -9,7 +9,7 @@ const FIREBASE_CLIENT_EMAIL = process.env.FIREBASE_CLIENT_EMAIL;
 const FIREBASE_PRIVATE_KEY = process.env.FIREBASE_PRIVATE_KEY;
 
 const SITE_URL = 'https://wci-simbock.vercel.app';
-const LOGO_URL = 'https://faithtabernacle.org.ng/vendor/images/lfw_.png';
+const LOGO_URL = 'https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png';
 const BRAND_RED = '#E3000F';
 const CHURCH_NAME = 'Winners Chapel International Simbock';
 
@@ -116,7 +116,8 @@ export function welcomeEmailHtml(displayName: string): string {
   return emailWrapper(content);
 }
 
-export function eventEmailHtml(eventDate: string, eventText: string, eventImg?: string): string {
+export function eventEmailHtml(eventDate: string, eventText: string, eventImg?: string, eventId?: string): string {
+  const eventUrl = eventId ? `${SITE_URL}/events/${eventId}` : `${SITE_URL}/events`;
   const imgBlock = eventImg
     ? `<tr><td style="padding:0 40px 24px;"><img src="${eventImg}" alt="Event" width="520" style="width:100%;max-width:520px;border-radius:12px;object-fit:cover;display:block;"/></td></tr>`
     : '';
@@ -141,13 +142,14 @@ export function eventEmailHtml(eventDate: string, eventText: string, eventImg?: 
     </td></tr>
     ${imgBlock}
     <tr><td style="padding:0 40px 40px;text-align:center;">
-      ${ctaButton('View All Events', `${SITE_URL}/events`)}
+      ${ctaButton(eventId ? 'View Event Details' : 'View All Events', eventUrl)}
       <p style="margin:24px 0 0;color:#888;font-size:13px;">We hope to see you there. God bless you!</p>
     </td></tr>`;
   return emailWrapper(content);
 }
 
-export function testimonyEmailHtml(title: string, name: string, text: string, img?: string): string {
+export function testimonyEmailHtml(title: string, name: string, text: string, img?: string, testimonyId?: string): string {
+  const testimonyUrl = testimonyId ? `${SITE_URL}/testimonies/${testimonyId}` : `${SITE_URL}/testimonies`;
   const imgBlock = img
     ? `<img src="${img}" alt="${name}" width="64" height="64" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid ${BRAND_RED};margin:0 auto 16px;display:block;"/>`
     : `<div style="font-size:40px;text-align:center;margin-bottom:16px;">✨</div>`;
@@ -173,7 +175,7 @@ export function testimonyEmailHtml(title: string, name: string, text: string, im
         </td></tr>
       </table>
       <div style="text-align:center;margin-top:24px;">
-        ${ctaButton('Read Full Testimony', `${SITE_URL}/testimonies`)}
+        ${ctaButton('Read Full Testimony', testimonyUrl)}
       </div>
       <p style="margin:24px 0 0;color:#888;font-size:13px;text-align:center;">Be encouraged today — God is faithful!</p>
     </td></tr>`;

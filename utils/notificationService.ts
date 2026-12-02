@@ -143,8 +143,8 @@ export async function sendBrowserNotification(title: string, options?: Notificat
   }
 
   const defaultOptions: NotificationOptions = {
-    icon: 'https://faithtabernacle.org.ng/vendor/images/lfw_.png',
-    badge: 'https://faithtabernacle.org.ng/vendor/images/lfw_.png',
+    icon: 'https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png',
+    badge: 'https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png',
     ...options
   };
 

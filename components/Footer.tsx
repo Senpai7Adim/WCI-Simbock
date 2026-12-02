@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-1 sm:col-span-2">
             <Link to="/" className="inline-flex items-center gap-3 mb-5 group">
               <img
-                src="https://faithtabernacle.org.ng/vendor/images/lfw_.png"
+                src="https://winnerschapelleeds.org.uk/wp-content/uploads/2024/04/cropped-logo.png"
                 alt="WCI Simbock Logo"
                 className="w-10 h-10 object-contain transition-transform group-hover:scale-110 duration-300"
                 referrerPolicy="no-referrer"

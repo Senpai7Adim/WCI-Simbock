@@ -65,11 +65,16 @@ export const Gallery: React.FC = () => {
 
   useEffect(() => {
     const fetchGallery = async () => {
-      const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      setItems(data);
-      setLoading(false);
+      try {
+        const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const data = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        setItems(data);
+      } catch (err) {
+        console.warn('Could not load gallery:', err);
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchGallery();

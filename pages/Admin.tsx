@@ -5,7 +5,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../firebase';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Link as LinkIcon, Check } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/api';
 
 export const Admin: React.FC = () => {
@@ -34,6 +34,19 @@ export const Admin: React.FC = () => {
   const [savingFocus, setSavingFocus] = useState(false);
   const [savingContact, setSavingContact] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+
+  const handleCopyItemLink = async (id: string, type: string) => {
+    const url = `${window.location.origin}/${type}/${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLinkId(id);
+      toast.success(`${type === 'events' ? 'Event' : 'Testimony'} link copied!`);
+      setTimeout(() => setCopiedLinkId(prev => (prev === id ? null : prev)), 2000);
+    } catch {
+      toast.error('Failed to copy link');
+    }
+  };
 
   useEffect(() => {
     if (!loading && !isAdmin) {
@@ -349,7 +362,7 @@ export const Admin: React.FC = () => {
       }
       
       if (editingItem.isNew) {
-        await addDoc(collection(db, collectionName), dataToSave);
+        const docRef = await addDoc(collection(db, collectionName), dataToSave);
         toast.success(`${collectionName.slice(0, -1)} added successfully!`);
 
         // Notify all users by email (fire-and-forget, don't block UI)
@@ -358,13 +371,13 @@ export const Admin: React.FC = () => {
           fetch(`${API_URL}/api/send-event`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ date: dataToSave.date, text: dataToSave.text, img: dataToSave.img }),
+            body: JSON.stringify({ id: docRef.id, date: dataToSave.date, text: dataToSave.text, img: dataToSave.img }),
           }).catch(err => console.error('Event email error:', err));
         } else if (activeTab === 'testimonies') {
           fetch(`${API_URL}/api/send-testimony`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: dataToSave.title, name: dataToSave.name, text: dataToSave.text, img: dataToSave.img }),
+            body: JSON.stringify({ id: docRef.id, title: dataToSave.title, name: dataToSave.name, text: dataToSave.text, img: dataToSave.img }),
           }).catch(err => console.error('Testimony email error:', err));
         }
       } else {
@@ -734,7 +747,26 @@ export const Admin: React.FC = () => {
                               )}
                             </div>
                           ) : (
-                            <div className="flex gap-3">
+                            <div className="flex gap-3 items-center">
+                              {(activeTab === 'events' || activeTab === 'testimonies') && (
+                                <button
+                                  onClick={() => handleCopyItemLink(item.id, activeTab)}
+                                  className="inline-flex items-center gap-1 text-sm text-stone-600 hover:text-nobel-gold font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-nobel-gold rounded px-1 whitespace-nowrap"
+                                  title="Copy unique shareable link"
+                                >
+                                  {copiedLinkId === item.id ? (
+                                    <>
+                                      <Check size={14} className="text-green-600" />
+                                      <span className="text-green-600">Copied</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <LinkIcon size={14} />
+                                      <span>Copy Link</span>
+                                    </>
+                                  )}
+                                </button>
+                              )}
                               <button onClick={() => handleEdit(item)} className="text-sm text-blue-600 hover:underline font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded px-1">Edit</button>
                               <button onClick={() => setDeletingId(item.id)} className="text-sm text-red-600 hover:underline font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 rounded px-1">Delete</button>
                             </div>

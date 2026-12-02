@@ -59,7 +59,7 @@ app.post('/api/send-welcome', async (req, res) => {
 
 // 2. Event Notification
 app.post('/api/send-event', async (req, res) => {
-  const { date, text, img } = req.body;
+  const { id, date, text, img } = req.body;
   if (!date || !text) return res.status(400).json({ error: 'Missing event data' });
 
   try {
@@ -76,7 +76,7 @@ app.post('/api/send-event', async (req, res) => {
     if (emails.length === 0) return res.json({ success: true, sent: 0 });
 
     const transporter = createTransporter();
-    const html = eventEmailHtml(date, text, img);
+    const html = eventEmailHtml(date, text, img, id);
     
     // Chunking to avoid SMTP limits/timeouts
     const chunks = [];
@@ -101,7 +101,7 @@ app.post('/api/send-event', async (req, res) => {
 
 // 3. Testimony Notification
 app.post('/api/send-testimony', async (req, res) => {
-  const { title, name, text, img } = req.body;
+  const { id, title, name, text, img } = req.body;
   if (!title || !name || !text) return res.status(400).json({ error: 'Missing testimony data' });
 
   try {
@@ -118,7 +118,7 @@ app.post('/api/send-testimony', async (req, res) => {
     if (emails.length === 0) return res.json({ success: true, sent: 0 });
 
     const transporter = createTransporter();
-    const html = testimonyEmailHtml(title, name, text, img);
+    const html = testimonyEmailHtml(title, name, text, img, id);
     
     const chunks = [];
     for (let i = 0; i < emails.length; i += 50) chunks.push(emails.slice(i, i + 50));

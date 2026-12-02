@@ -40,8 +40,10 @@ const App: React.FC = () => {
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="events" element={<Events />} />
+            <Route path="events/:id" element={<Events />} />
             <Route path="services" element={<Services />} />
             <Route path="testimonies" element={<Testimonies />} />
+            <Route path="testimonies/:id" element={<Testimonies />} />
             <Route path="gallery" element={<Gallery />} />
             <Route path="contact" element={<Contact />} />
             <Route path="admin" element={<Admin />} />
